@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chat App</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' ry='12' fill='%231f2937'/%3E%3Cpath d='M20 20h24a4 4 0 014 4v10a4 4 0 01-4 4H30l-6 6v-6h-4a4 4 0 01-4-4V24a4 4 0 014-4z' fill='%23ffffff'/%3E%3C/svg%3E"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container { 
+            width: 100%;
+            max-width: 480px; 
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px; 
+            box-shadow: 0 32px 64px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .header { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; 
+            padding: 28px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        
+        .header h1 { 
+            font-size: 28px; 
+            font-weight: 700; 
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .controls { 
+            padding: 24px;
+            background: rgba(248, 250, 252, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+        }
+        .input-group { 
+            margin-bottom: 16px; 
+            position: relative;
+        }
+        .input-group:last-child { margin-bottom: 0; }
+        
+        .controls input { 
+            width: 100%; 
+            padding: 14px 18px; 
+            border: 2px solid rgba(226, 232, 240, 0.6); 
+            border-radius: 16px; 
+            font-size: 15px;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+        }
+        
+        .controls input:focus { 
+            border-color: #667eea; 
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        .controls input::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
+        }
+        
+        .button-group { 
+            display: flex; 
+            gap: 12px; 
+            margin-top: 20px; 
+        }
+        
+        .controls button { 
+            flex: 1;
+            padding: 14px 18px; 
+            border: none; 
+            border-radius: 16px; 
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .connect-btn { 
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white; 
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .connect-btn:hover:not(:disabled) { 
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+        
+        .disconnect-btn { 
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white; 
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+        
+        .disconnect-btn:hover:not(:disabled) { 
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+        }
+        
+        .toggle-rooms {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 14px;
+            padding: 14px 18px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .toggle-rooms:hover:not(:disabled) {
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .controls button:disabled { 
+            background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+            cursor: not-allowed; 
+            transform: none;
+            box-shadow: none;
+            opacity: 0.7;
+        }
+        
+        .status { 
+            text-align: center; 
+            padding: 16px 12px; 
+            font-weight: 600;
+            font-size: 14px;
+            border-radius: 12px;
+            margin-top: 16px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.5);
+        }
+        
+        .connected { 
+            color: #059669; 
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+        
+        .disconnected { 
+            color: #dc2626; 
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+        .messages { 
+            height: 420px; 
+            overflow-y: auto; 
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+        }
+        
+        .messages::-webkit-scrollbar { width: 8px; }
+        .messages::-webkit-scrollbar-track { 
+            background: rgba(241, 245, 249, 0.5); 
+            border-radius: 4px;
+        }
+        .messages::-webkit-scrollbar-thumb { 
+            background: rgba(148, 163, 184, 0.6); 
+            border-radius: 4px;
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }
+        .messages::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.8);
+            background-clip: content-box;
+        }
+        
+        .message { 
+            margin: 16px 0; 
+            padding: 14px 18px; 
+            border-radius: 20px; 
+            max-width: 85%; 
+            word-wrap: break-word;
+            font-size: 15px;
+            line-height: 1.5;
+            position: relative;
+            animation: messageSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes messageSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message.sent { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; 
+            margin-left: auto; 
+            text-align: right;
+            border-bottom-right-radius: 6px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .message.received { 
+            background: rgba(241, 245, 249, 0.9);
+            backdrop-filter: blur(10px);
+            color: #334155;
+            border-bottom-left-radius: 6px;
+            border: 1px solid rgba(226, 232, 240, 0.5);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .message.system { 
+            background: rgba(59, 130, 246, 0.1);
+            backdrop-filter: blur(10px);
+            color: #3b82f6; 
+            text-align: center; 
+            margin: 20px auto; 
+            max-width: 90%;
+            font-size: 13px;
+            font-style: italic;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            font-weight: 500;
+        }
+        .message-area { 
+            padding: 24px;
+            background: rgba(248, 250, 252, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex; 
+            gap: 12px;
+            border-top: 1px solid rgba(226, 232, 240, 0.5);
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        
+        .message-area input { 
+            flex: 1; 
+            padding: 14px 18px; 
+            border: 2px solid rgba(226, 232, 240, 0.6); 
+            border-radius: 16px;
+            outline: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+        }
+        
+        .message-area input:focus { 
+            border-color: #667eea; 
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        .message-area input::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
+        }
+        
+        .send-btn { 
+            padding: 14px 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; 
+            border: none; 
+            border-radius: 16px; 
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            min-width: 80px;
+        }
+        
+        .send-btn:hover:not(:disabled) { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4); 
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+        }
+        
+        .send-btn:disabled { 
+            background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+            cursor: not-allowed; 
+            transform: none;
+            box-shadow: none;
+            opacity: 0.7;
+        }
+        
+        .typing {
+            padding: 12px 24px;
+            color: #64748b;
+            font-style: italic;
+            font-size: 13px;
+            min-height: 28px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(226, 232, 240, 0.5);
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+        .room-management {
+            padding: 24px;
+            background: rgba(248, 250, 252, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+            display: none;
+            animation: slideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .room-management.show {
+            display: block;
+        }
+        
+        .room-section {
+            margin-bottom: 24px;
+        }
+        .room-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .room-section h3 {
+            margin-bottom: 12px;
+            color: #334155;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        
+        .room-list {
+            max-height: 180px;
+            overflow-y: auto;
+            border: 1px solid rgba(226, 232, 240, 0.6);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        
+        .room-list::-webkit-scrollbar { width: 6px; }
+        .room-list::-webkit-scrollbar-track { 
+            background: rgba(241, 245, 249, 0.5); 
+            border-radius: 3px;
+        }
+        .room-list::-webkit-scrollbar-thumb { 
+            background: rgba(148, 163, 184, 0.6); 
+            border-radius: 3px;
+        }
+        
+        .room-item {
+            padding: 16px;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .room-item:last-child {
+            border-bottom: none;
+        }
+        .room-item:hover {
+            background: rgba(248, 250, 252, 0.8);
+        }
+        .room-item.current {
+            background: rgba(102, 126, 234, 0.08);
+            border-left: 4px solid #667eea;
+            box-shadow: inset 0 0 0 1px rgba(102, 126, 234, 0.1);
+        }
+        
+        .room-info {
+            flex: 1;
+        }
+        .room-name {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 15px;
+            margin-bottom: 2px;
+        }
+        .room-members {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+        
+        .room-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 13px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-primary { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; 
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+        .btn-primary:hover { 
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-danger { 
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white; 
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+        .btn-danger:hover { 
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+        
+        .btn-success { 
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white; 
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+        .btn-success:hover { 
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-sm:disabled { 
+            opacity: 0.6; 
+            cursor: not-allowed; 
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        .create-room-form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .create-room-form input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid rgba(226, 232, 240, 0.6);
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .create-room-form input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        .create-room-form input::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
+        }
+        
+        .file-input-container {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .file-input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .file-btn {
+            padding: 14px 16px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .file-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+        }
+        
+        .file-btn:disabled {
+            background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            opacity: 0.7;
+        }
+        
+        .file-preview {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            display: none;
+        }
+        
+        .file-preview.show {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .file-preview-info {
+            flex: 1;
+        }
+        
+        .file-preview-name {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 14px;
+        }
+        
+        .file-preview-size {
+            font-size: 12px;
+            color: #64748b;
+        }
+        
+        .file-preview-remove {
+            padding: 6px 10px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .message.file {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            color: #1e293b;
+        }
+        
+        .message.file.sent {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+        }
+        
+        .file-attachment {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+        
+        .file-attachment.sent {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        
+        .file-info {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .file-size {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .file-download {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: inherit;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .file-download:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            opacity: 0.6;
+            transition: opacity 0.2s ease;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 8px;
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .message-content {
+            word-wrap: break-word;
+        }
+
+        /* Toast Notification System */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            max-width: 400px;
+        }
+
+        .toast {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            margin-bottom: 12px;
+            padding: 16px 20px;
+            border-left: 4px solid;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transform: translateX(420px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-left-color: #10b981;
+            background: rgba(240, 253, 250, 0.95);
+        }
+
+        .toast.error {
+            border-left-color: #ef4444;
+            background: rgba(254, 242, 242, 0.95);
+        }
+
+        .toast.warning {
+            border-left-color: #f59e0b;
+            background: rgba(255, 251, 235, 0.95);
+        }
+
+        .toast.info {
+            border-left-color: #3b82f6;
+            background: rgba(239, 246, 255, 0.95);
+        }
+
+        .toast-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .toast.success .toast-icon { color: #10b981; }
+        .toast.error .toast-icon { color: #ef4444; }
+        .toast.warning .toast-icon { color: #f59e0b; }
+        .toast.info .toast-icon { color: #3b82f6; }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 2px;
+        }
+
+        .toast-message {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #9ca3af;
+            font-size: 16px;
+            padding: 0;
+            margin-left: 8px;
+            transition: color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .toast-close:hover {
+            color: #4b5563;
+        }
+
+        /* Authentication Forms */
+        .auth-form {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .auth-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .auth-header p {
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(226, 232, 240, 0.5);
+        }
+
+        .auth-toggle span {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 0;
+            margin-left: 4px;
+            transition: color 0.2s ease;
+        }
+
+        .link-btn:hover {
+            color: #5a67d8;
+        }
+
+        .connected-controls {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        /* Hide forms when connected */
+        .app-connected .auth-form {
+            display: none !important;
+        }
+
+        .app-connected .connected-controls {
+            display: block !important;
+        }
+
+        /* Form validation styles */
+        .input-group.error input {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+
+        .input-group .error-message {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><path d="M20 2H4a2 2 0 00-2 2v14l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>Chat App</h1>
+        </div>
+        
+        <div class="controls">
+            <!-- Login Form -->
+            <div id="loginForm" class="auth-form">
+                <div class="auth-header">
+                    <h2>Welcome Back</h2>
+                    <p>Sign in to your account</p>
+                </div>
+                <div class="input-group">
+                    <input id="loginUsername" placeholder="Username" />
+                </div>
+                <div class="input-group">
+                    <input id="loginPassword" type="password" placeholder="Password" />
+                </div>
+                <div class="button-group">
+                    <button id="loginBtn" class="connect-btn">Sign In</button>
+                    <button id="disconnectBtn" class="disconnect-btn" disabled>Disconnect</button>
+                </div>
+                <div class="auth-toggle">
+                    <span>Don't have an account? </span>
+                    <button id="showSignupBtn" class="link-btn">Sign up here</button>
+                </div>
+            </div>
+
+            <!-- Sign Up Form -->
+            <div id="signupForm" class="auth-form" style="display: none;">
+                <div class="auth-header">
+                    <h2>Create Account</h2>
+                    <p>Join the chat community</p>
+                </div>
+                <div class="input-group">
+                    <input id="signupUsername" placeholder="Username" />
+                </div>
+                <div class="input-group">
+                    <input id="signupEmail" type="email" placeholder="Email" />
+                </div>
+                <div class="input-group">
+                    <input id="signupPassword" type="password" placeholder="Password" />
+                </div>
+                <div class="input-group">
+                    <input id="signupConfirmPassword" type="password" placeholder="Confirm Password" />
+                </div>
+                <div class="button-group">
+                    <button id="signupBtn" class="connect-btn">Create Account</button>
+                </div>
+                <div class="auth-toggle">
+                    <span>Already have an account? </span>
+                    <button id="showLoginBtn" class="link-btn">Sign in here</button>
+                </div>
+            </div>
+
+            <!-- Connected State Controls -->
+            <div id="connectedControls" class="connected-controls" style="display: none;">
+                <div class="button-group">
+                    <button id="toggleRoomsBtn" class="toggle-rooms"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="margin-right:6px"><path d="M12 3l9 8h-3v9h-5v-6H11v6H6v-9H3l9-8z"/></svg><span>Manage Rooms</span></button>
+                </div>
+            </div>
+
+            <div class="status" id="status">Ready to connect</div>
+        </div>
+        
+        <div class="room-management" id="roomManagement">
+                <div class="room-section">
+                <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5h-2v4H7v2h4v4h2v-4h4v-2h-4V7z"/></svg>Create Room</h3>
+                <div class="create-room-form">
+                    <input id="newRoomName" placeholder="Enter room name..." />
+                    <button id="createRoomBtn" class="btn-sm btn-success">Create</button>
+                </div>
+            </div>
+            
+                <div class="room-section">
+                <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><path d="M12 3l9 8h-3v9h-5v-6H11v6H6v-9H3l9-8z"/></svg>My Rooms</h3>
+                <div class="room-list" id="myRoomsList">
+                    <div style="padding: 20px; text-align: center; color: #6c757d;">No rooms yet</div>
+                </div>
+            </div>
+            
+                <div class="room-section">
+                <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.9 6H14a15.3 15.3 0 00-.9-3.2A8.04 8.04 0 0116.9 8zM12 4.2c.5.9 1.1 2.3 1.3 3.8h-2.6c.2-1.5.8-2.9 1.3-3.8zM7.1 8a8.04 8.04 0 013.8-3.2A15.3 15.3 0 0110 8H7.1zm0 8H10c.2 1.5.8 2.9 1.3 3.8A8.04 8.04 0 017.1 16zm2.9 0c-.2-.9-.3-1.9-.3-3s.1-2.1.3-3h4c.2.9.3 1.9.3 3s-.1 2.1-.3 3H10zm3.1 3.2c-.5-.9-1.1-2.3-1.3-3.8h2.6c-.2 1.5-.8 2.9-1.3 3.8zM16.9 16h-2.9a15.3 15.3 0 00.9 3.2A8.04 8.04 0 0016.9 16zm-9.8-8H10a15.3 15.3 0 00-.9-3.2A8.04 8.04 0 007.1 8z"/></svg>All Rooms</h3>
+                <div class="room-list" id="allRoomsList">
+                    <div style="padding: 20px; text-align: center; color: #6c757d;">Loading...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="message-area">
+            <div class="file-input-container">
+                <input type="file" id="fileInput" class="file-input" disabled />
+                <button id="fileBtn" class="file-btn" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><path d="M16.5 6.5l-7.78 7.78a2.5 2.5 0 103.54 3.54L19 11.08a4 4 0 00-5.66-5.66L6.76 11l1.41 1.41 6.58-6.58a2 2 0 112.83 2.83l-6.72 6.72a.5.5 0 11-.71-.71l6.36-6.36-1.41-1.41-6.36 6.36a2.5 2.5 0 103.54 3.54l6.72-6.72a4 4 0 10-5.66-5.66L5.34 9.34l1.41 1.41L14.1 3.4A5.5 5.5 0 1121.88 11.2l-6.72 6.72a4 4 0 11-5.66-5.66L16.5 6.5z"/></svg>
+                    <span>Attach</span>
+                </button>
+            </div>
+            <input id="messageInput" placeholder="Type your message here..." disabled />
+            <button id="sendBtn" class="send-btn" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                <span>Send</span>
+            </button>
+            <div id="filePreview" class="file-preview">
+                <div class="file-preview-info">
+                    <div class="file-preview-name" id="filePreviewName"></div>
+                    <div class="file-preview-size" id="filePreviewSize"></div>
+                </div>
+                <button id="filePreviewRemove" class="file-preview-remove">✕</button>
+            </div>
+        </div>
+        <div id="typingIndicator" class="typing"></div>
+        
+        <div id="messages" class="messages">
+            <div class="message system">Welcome! Connect to start chatting</div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <script>
+        // Configuration
+        const API_BASE_URL = 'http://chat-app-alb-1326464907.us-east-1.elb.amazonaws.com';
+        const WS_URL = (window.location.protocol === 'https:' ? 'wss:' : 'ws:') + '//chat-app-alb-1326464907.us-east-1.elb.amazonaws.com';
+        
+        let stompClient = null;
+        let username = '';
+        let currentRoomId = '';
+        let isConnected = false;
+        let authToken = '';
+        let currentRoomName = '';
+        const typers = new Set();
+        let typingTimeoutId = null;
+        let typingDebounceId = null;
+        let isCurrentlyTyping = false;
+        let selectedFile = null;
+
+        // Authentication elements
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+        const connectedControls = document.getElementById('connectedControls');
+        const loginBtn = document.getElementById('loginBtn');
+        const signupBtn = document.getElementById('signupBtn');
+        const showSignupBtn = document.getElementById('showSignupBtn');
+        const showLoginBtn = document.getElementById('showLoginBtn');
+        const disconnectBtn = document.getElementById('disconnectBtn');
+        
+        // Main app elements
+        const toggleRoomsBtn = document.getElementById('toggleRoomsBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const messageInput = document.getElementById('messageInput');
+        const messagesDiv = document.getElementById('messages');
+        const statusDiv = document.getElementById('status');
+        const typingIndicatorDiv = document.getElementById('typingIndicator');
+        const roomManagementDiv = document.getElementById('roomManagement');
+        const myRoomsListDiv = document.getElementById('myRoomsList');
+        const allRoomsListDiv = document.getElementById('allRoomsList');
+        const createRoomBtn = document.getElementById('createRoomBtn');
+        const newRoomNameInput = document.getElementById('newRoomName');
+        const fileBtn = document.getElementById('fileBtn');
+        const fileInput = document.getElementById('fileInput');
+        const filePreview = document.getElementById('filePreview');
+        const filePreviewName = document.getElementById('filePreviewName');
+        const filePreviewSize = document.getElementById('filePreviewSize');
+        const filePreviewRemove = document.getElementById('filePreviewRemove');
+        const toastContainer = document.getElementById('toastContainer');
+
+        function updateStatus(message, connected = false) {
+            statusDiv.textContent = message;
+            statusDiv.className = 'status ' + (connected ? 'connected' : 'disconnected');
+        }
+
+        // Toast Notification System
+        function showToast(title, message, type = 'info', duration = 5000) {
+            const toastId = 'toast-' + Date.now();
+            
+            const icons = {
+                success: '',
+                error: '',
+                warning: '',
+                info: ''
+            };
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.id = toastId;
+            toast.innerHTML = `
+                <div class="toast-icon">${icons[type] || icons.info}</div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    ${message ? `<div class="toast-message">${message}</div>` : ''}
+                </div>
+                <button class="toast-close" onclick="closeToast('${toastId}')">&times;</button>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+            
+            // Auto-remove after duration
+            if (duration > 0) {
+                setTimeout(() => {
+                    closeToast(toastId);
+                }, duration);
+            }
+            
+            return toastId;
+        }
+
+        function closeToast(toastId) {
+            const toast = document.getElementById(toastId);
+            if (toast) {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }
+        }
+
+        function showSuccessToast(title, message, duration) {
+            return showToast(title, message, 'success', duration);
+        }
+
+        function showErrorToast(title, message, duration) {
+            return showToast(title, message, 'error', duration);
+        }
+
+        function showWarningToast(title, message, duration) {
+            return showToast(title, message, 'warning', duration);
+        }
+
+        function showInfoToast(title, message, duration) {
+            return showToast(title, message, 'info', duration);
+        }
+
+        // Authentication form functions
+        function showSignupForm() {
+            loginForm.style.display = 'none';
+            signupForm.style.display = 'block';
+            clearFormErrors();
+        }
+
+        function showLoginForm() {
+            signupForm.style.display = 'none';
+            loginForm.style.display = 'block';
+            clearFormErrors();
+        }
+
+        function setConnectedState(connected) {
+            document.body.classList.toggle('app-connected', connected);
+            if (connected) {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'none';
+                connectedControls.style.display = 'block';
+            } else {
+                connectedControls.style.display = 'none';
+                showLoginForm();
+            }
+        }
+
+        function clearFormErrors() {
+            document.querySelectorAll('.input-group').forEach(group => {
+                group.classList.remove('error');
+                const errorMsg = group.querySelector('.error-message');
+                if (errorMsg) {
+                    errorMsg.remove();
+                }
+            });
+        }
+
+        function showFieldError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            const inputGroup = field.parentElement;
+            inputGroup.classList.add('error');
+            
+            // Remove existing error message
+            const existingError = inputGroup.querySelector('.error-message');
+            if (existingError) {
+                existingError.remove();
+            }
+            
+            // Add new error message
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            inputGroup.appendChild(errorDiv);
+        }
+
+        function normalizeEmail(email) {
+            return email ? email.toLowerCase().trim() : '';
+        }
+
+        function normalizeUsername(username) {
+            return username ? username.trim() : '';
+        }
+
+        function validateUsername(username) {
+            const errors = [];
+            
+            if (!username) {
+                errors.push('Username is required');
+            } else if (username.length < 3) {
+                errors.push('Username must be at least 3 characters');
+            } else if (username.length > 50) {
+                errors.push('Username must be no more than 50 characters');
+            } else if (!/^[a-zA-Z0-9_-]+$/.test(username)) {
+                errors.push('Username can only contain letters, numbers, underscores, and hyphens');
+            }
+            
+            return errors;
+        }
+
+        function validateEmail(email) {
+            const errors = [];
+            const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            
+            if (!email) {
+                errors.push('Email is required');
+            } else if (!emailPattern.test(email)) {
+                errors.push('Please enter a valid email address');
+            }
+            
+            return errors;
+        }
+
+        function validatePassword(password) {
+            const errors = [];
+            
+            if (!password) {
+                errors.push('Password is required');
+            } else if (password.length < 6) {
+                errors.push('Password must be at least 6 characters');
+            } else if (password.length > 128) {
+                errors.push('Password must be no more than 128 characters');
+            } else {
+                const hasLetter = /[a-zA-Z]/.test(password);
+                const hasNumber = /[0-9]/.test(password);
+                
+                if (!hasLetter || !hasNumber) {
+                    errors.push('Password must contain at least one letter and one number');
+                }
+            }
+            
+            return errors;
+        }
+
+        function validateSignupForm() {
+            clearFormErrors();
+            let isValid = true;
+            
+            const username = normalizeUsername(document.getElementById('signupUsername').value);
+            const email = normalizeEmail(document.getElementById('signupEmail').value);
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+            
+            // Validate username
+            const usernameErrors = validateUsername(username);
+            if (usernameErrors.length > 0) {
+                showFieldError('signupUsername', usernameErrors[0]);
+                isValid = false;
+            }
+            
+            // Validate email
+            const emailErrors = validateEmail(email);
+            if (emailErrors.length > 0) {
+                showFieldError('signupEmail', emailErrors[0]);
+                isValid = false;
+            }
+            
+            // Validate password
+            const passwordErrors = validatePassword(password);
+            if (passwordErrors.length > 0) {
+                showFieldError('signupPassword', passwordErrors[0]);
+                isValid = false;
+            }
+            
+            // Validate password confirmation
+            if (!confirmPassword) {
+                showFieldError('signupConfirmPassword', 'Please confirm your password');
+                isValid = false;
+            } else if (password !== confirmPassword) {
+                showFieldError('signupConfirmPassword', 'Passwords do not match');
+                isValid = false;
+            }
+            
+            // Update form values with normalized data
+            if (isValid) {
+                document.getElementById('signupUsername').value = username;
+                document.getElementById('signupEmail').value = email;
+            }
+            
+            return isValid;
+        }
+
+        function makeAuthenticatedRequest(url, options = {}) {
+            const headers = {
+                'Authorization': 'Bearer ' + authToken,
+                ...options.headers
+            };
+            
+            // Only set Content-Type to JSON if not already specified and not FormData
+            if (!options.headers || !options.headers['Content-Type']) {
+                if (!options.body || !(options.body instanceof FormData)) {
+                    headers['Content-Type'] = 'application/json';
+                }
+            }
+            
+            return fetch(url, {
+                ...options,
+                headers: headers
+            });
+        }
+
+        async function loadRooms() {
+            try {
+                const [myRoomsResponse, allRoomsResponse] = await Promise.all([
+                    makeAuthenticatedRequest(`${API_BASE_URL}/api/rooms/my-rooms`),
+                    makeAuthenticatedRequest(`${API_BASE_URL}/api/rooms`)
+                ]);
+
+                const myRooms = await myRoomsResponse.json();
+                const allRooms = await allRoomsResponse.json();
+
+                displayMyRooms(myRooms);
+                displayAllRooms(allRooms, myRooms);
+            } catch (error) {
+                addMessage('Failed to load rooms: ' + error.message);
+            }
+        }
+
+        function displayMyRooms(rooms) {
+            if (rooms.length === 0) {
+                myRoomsListDiv.innerHTML = '<div style="padding: 20px; text-align: center; color: #6c757d;">No rooms yet</div>';
+                return;
+            }
+
+            myRoomsListDiv.innerHTML = rooms.map(room => `
+                <div class="room-item ${room.id === currentRoomId ? 'current' : ''}">
+                    <div class="room-info">
+                        <div class="room-name">${room.name}</div>
+                        <div class="room-members">${room.members.length} members</div>
+                    </div>
+                    <div class="room-actions">
+                        <button class="btn-sm btn-primary" onclick="selectRoom('${room.id}', '${room.name}').catch(e => showErrorToast('Error', 'Failed to select room'))">
+                            ${room.id === currentRoomId ? 'Current' : 'Select'}
+                        </button>
+                        <button class="btn-sm btn-danger" onclick="leaveRoom('${room.id}')">Leave</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayAllRooms(allRooms, myRooms) {
+            const myRoomIds = myRooms.map(r => r.id);
+            
+            if (allRooms.length === 0) {
+                allRoomsListDiv.innerHTML = '<div style="padding: 20px; text-align: center; color: #6c757d;">No rooms available</div>';
+                return;
+            }
+
+            allRoomsListDiv.innerHTML = allRooms.map(room => {
+                const isMember = myRoomIds.includes(room.id);
+                return `
+                    <div class="room-item">
+                        <div class="room-info">
+                            <div class="room-name">${room.name}</div>
+                            <div class="room-members">${room.members.length} members</div>
+                        </div>
+                        <div class="room-actions">
+                            ${isMember 
+                                ? '<span class="btn-sm" style="background: #28a745; color: white;">Joined</span>'
+                                : `<button class="btn-sm btn-primary" onclick="joinRoom('${room.id}')">Join</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addMessage(content, type = 'system', sender = '', messageData = null) {
+            const timestamp = new Date().toLocaleTimeString();
+            addMessageWithTimestamp(content, type, sender, messageData, timestamp);
+        }
+
+        function addMessageWithTimestamp(content, type = 'system', sender = '', messageData = null, timestamp = null, messageId = null) {
+            const div = document.createElement('div');
+            div.className = 'message ' + type;
+            
+            // Handle timestamp - if it's an ISO string, convert to local time
+            let displayTimestamp;
+            if (timestamp && typeof timestamp === 'string' && timestamp.includes('T')) {
+                // ISO timestamp from database
+                displayTimestamp = new Date(timestamp).toLocaleTimeString();
+            } else if (timestamp) {
+                // Already formatted timestamp
+                displayTimestamp = timestamp;
+            } else {
+                // Current time
+                displayTimestamp = new Date().toLocaleTimeString();
+            }
+            
+            if (type === 'system') {
+                div.textContent = displayTimestamp + ' - ' + content;
+            } else if (messageData && messageData.hasFile) {
+                // Handle file message
+                div.className += ' file';
+                div.innerHTML = `
+                    <div class="message-header">
+                        <span>${displayTimestamp} - ${sender ? sender + ':' : ''}</span>
+                        ${messageId ? `<button class="delete-btn" onclick="deleteMessage('${messageId}')" title="Delete message">Delete</button>` : ''}
+                    </div>
+                    ${content ? `<div>${content}</div>` : ''}
+                    <div class="file-attachment ${type === 'sent' ? 'sent' : ''}">
+                        <div class="file-icon">${getFileIcon(messageData.fileType)}</div>
+                        <div class="file-info">
+                            <div class="file-name">${messageData.originalFileName}</div>
+                            <div class="file-size">${formatFileSize(messageData.fileSize)}</div>
+                        </div>
+                        <a href="${API_BASE_URL}${messageData.fileUrl}" class="file-download" target="_blank">Download</a>
+                    </div>
+                    ${messageData.fileType && messageData.fileType.startsWith('image/') ? 
+                        `<img src="${API_BASE_URL}${messageData.fileUrl}" class="image-preview" onclick="window.open(this.src)" />` : ''}
+                `;
+            } else {
+                // Regular text message with delete button
+                div.innerHTML = `
+                    <div class="message-header">
+                        <span>${displayTimestamp} - ${sender ? sender + ': ' : ''}</span>
+                        ${messageId ? `<button class="delete-btn" onclick="deleteMessage('${messageId}')" title="Delete message">Delete</button>` : ''}
+                    </div>
+                    <div class="message-content">${content}</div>
+                `;
+            }
+            
+            messagesDiv.appendChild(div);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function getFileIcon(fileType) {
+            if (!fileType) return 'FILE';
+            if (fileType.startsWith('image/')) return 'IMG';
+            if (fileType.startsWith('video/')) return 'VID';
+            if (fileType.startsWith('audio/')) return 'AUD';
+            if (fileType.includes('pdf')) return 'PDF';
+            if (fileType.includes('word')) return 'DOC';
+            if (fileType.includes('excel') || fileType.includes('spreadsheet')) return 'XLS';
+            if (fileType.includes('zip') || fileType.includes('rar')) return 'ZIP';
+            return 'FILE';
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        async function createRoom() {
+            const roomName = newRoomNameInput.value.trim();
+            if (!roomName) {
+                alert('Please enter a room name');
+                return;
+            }
+
+            try {
+                const response = await makeAuthenticatedRequest(`${API_BASE_URL}/api/rooms`, {
+                    method: 'POST',
+                    body: JSON.stringify({ name: roomName })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to create room');
+                }
+
+                const room = await response.json();
+                addMessage(`Created room: ${room.name}`);
+                showSuccessToast('Room Created', `Successfully created room "${room.name}"`);
+                newRoomNameInput.value = '';
+                // Room list will be updated automatically via WebSocket subscription
+            } catch (error) {
+                addMessage(`Failed to create room: ${error.message}`);
+                showErrorToast('Create Room Failed', error.message, 7000);
+            }
+        }
+
+        async function joinRoom(roomId) {
+            try {
+                const response = await makeAuthenticatedRequest(`${API_BASE_URL}/api/rooms/${roomId}/join`, {
+                    method: 'POST'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to join room');
+                }
+
+                const room = await response.json();
+                addMessage(`Joined room: ${room.name}`);
+                showSuccessToast('Joined Room', `Successfully joined "${room.name}"`);
+                // Room list will be updated automatically via WebSocket subscription
+            } catch (error) {
+                addMessage(`Failed to join room: ${error.message}`);
+                showErrorToast('Join Room Failed', error.message, 7000);
+            }
+        }
+
+        async function leaveRoom(roomId) {
+            try {
+                const response = await makeAuthenticatedRequest(`${API_BASE_URL}/api/rooms/${roomId}/leave`, {
+                    method: 'POST'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to leave room');
+                }
+
+                const room = await response.json();
+                addMessage(`Left room: ${room.name}`);
+                showSuccessToast('Left Room', `Successfully left "${room.name}"`);
+                
+                // If we left the current room, clear it
+                if (roomId === currentRoomId) {
+                    currentRoomId = '';
+                    currentRoomName = '';
+                updateStatus('Logged in - Select a room to chat', true);
+                    clearMessages();
+                }
+                
+                // Room list will be updated automatically via WebSocket subscription
+            } catch (error) {
+                addMessage(`Failed to leave room: ${error.message}`);
+                showErrorToast('Leave Room Failed', error.message, 7000);
+            }
+        }
+
+        async function selectRoom(roomId, roomName) {
+            if (roomId === currentRoomId) return;
+            
+            currentRoomId = roomId;
+            currentRoomName = roomName;
+            updateStatus(`Connected to ${roomName}`, true);
+            
+            // Clear messages and subscribe to new room
+            clearMessages();
+            subscribeToRoom();
+            
+            // Load message history for this room
+            await loadMessageHistory(roomId);
+            
+            // Refresh room list to show current room selection
+            loadRooms();
+            addMessage(`Connected to room: ${roomName}`);
+        }
+
+        function clearMessages() {
+            messagesDiv.innerHTML = '';
+            typers.clear();
+            updateTypingIndicator();
+            
+            // Clear typing state when switching rooms
+            if (typingDebounceId) clearTimeout(typingDebounceId);
+            if (typingTimeoutId) clearTimeout(typingTimeoutId);
+            isCurrentlyTyping = false;
+        }
+
+        async function loadMessageHistory(roomId) {
+            if (!roomId) return;
+            
+            try {
+                // Use the new API endpoint with pagination (load first 100 messages)
+                const response = await makeAuthenticatedRequest(`${API_BASE_URL}/api/messages?roomId=${roomId}&size=100&sortBy=timestamp&sortDir=asc`);
+                
+                if (!response.ok) {
+                    let errorMessage = `Failed to load message history (${response.status})`;
+                    try {
+                        const errorData = await response.json();
+                        if (errorData.error) {
+                            errorMessage = errorData.error;
+                        }
+                    } catch (e) {
+                        // If we can't parse the error response, use the status text
+                        errorMessage = `Failed to load message history: ${response.status} ${response.statusText}`;
+                    }
+                    throw new Error(errorMessage);
+                }
+                
+                const responseData = await response.json();
+                const messages = responseData.content || responseData; // Handle both paginated and non-paginated responses
+
+                
+                // Clear existing messages first
+                messagesDiv.innerHTML = '';
+                
+                // Add each message to the UI
+                messages.forEach(msg => {
+                    const messageType = msg.sender === username ? 'sent' : 'received';
+                    
+                    if (msg.fileName && msg.fileName.trim() !== '') {
+                        // File message
+                        const messageData = {
+                            hasFile: true,
+                            fileName: msg.fileName,
+                            originalFileName: msg.originalFileName,
+                            fileUrl: msg.fileUrl,
+                            fileType: msg.fileType,
+                            fileSize: msg.fileSize
+                        };
+                        addMessageWithTimestamp(msg.content, messageType, msg.sender, messageData, msg.timestamp, msg.id);
+                    } else {
+                        // Regular text message
+                        addMessageWithTimestamp(msg.content, messageType, msg.sender, null, msg.timestamp, msg.id);
+                    }
+                });
+                
+                addMessage(`Loaded ${messages.length} previous messages`);
+                
+            } catch (error) {
+
+                addMessage(`Could not load message history: ${error.message}`);
+                showErrorToast('Load Messages Failed', `Could not load message history: ${error.message}`, 7000);
+            }
+        }
+
+        async function deleteMessage(messageId) {
+            if (!messageId) return;
+            
+
+            
+            try {
+                const response = await makeAuthenticatedRequest(`${API_BASE_URL}/api/messages/${messageId}/hide`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    let errorMessage = `Failed to delete message (${response.status})`;
+                    try {
+                        const errorData = await response.json();
+                        if (errorData.error) {
+                            errorMessage = errorData.error;
+                        }
+                    } catch (e) {
+                        errorMessage = `Failed to delete message: ${response.status} ${response.statusText}`;
+                    }
+                    throw new Error(errorMessage);
+                }
+                
+                const result = await response.json();
+
+                
+                // Remove the message from the UI immediately
+                const messageElements = document.querySelectorAll('.message');
+                messageElements.forEach(element => {
+                    const deleteBtn = element.querySelector('.delete-btn');
+                    if (deleteBtn && deleteBtn.getAttribute('onclick').includes(messageId)) {
+                        element.style.transition = 'opacity 0.3s ease';
+                        element.style.opacity = '0';
+                        setTimeout(() => {
+                            if (element.parentNode) {
+                                element.parentNode.removeChild(element);
+                            }
+                        }, 300);
+                    }
+                });
+                
+                addMessage(`Message deleted`);
+                showSuccessToast('Message Deleted', 'Message has been hidden from your view');
+                
+            } catch (error) {
+
+                addMessage(`Could not delete message: ${error.message}`);
+                showErrorToast('Delete Failed', `Could not delete message: ${error.message}`, 7000);
+            }
+        }
+
+        function subscribeToRoom() {
+            if (!stompClient || !currentRoomId) return;
+
+            // Subscribe to messages and typing for current room
+            stompClient.subscribe('/topic/messages/' + currentRoomId, function(message) {
+                const msg = JSON.parse(message.body);
+                const messageType = msg.sender === username ? 'sent' : 'received';
+                
+                if (msg.fileName) {
+                    // File message
+                    const messageData = {
+                        hasFile: true,
+                        fileName: msg.fileName,
+                        originalFileName: msg.originalFileName,
+                        fileUrl: msg.fileUrl,
+                        fileType: msg.fileType,
+                        fileSize: msg.fileSize
+                    };
+                    addMessageWithTimestamp(msg.content, messageType, msg.sender, messageData, msg.timestamp, msg.id);
+                } else {
+                    // Regular text message
+                    addMessageWithTimestamp(msg.content, messageType, msg.sender, null, msg.timestamp, msg.id);
+                }
+            });
+
+            stompClient.subscribe('/topic/typing/' + currentRoomId, function(message) {
+                const evt = JSON.parse(message.body);
+
+                if (!evt || !evt.username) return;
+                if (evt.typing) {
+                    typers.add(evt.username);
+                } else {
+                    typers.delete(evt.username);
+                }
+                updateTypingIndicator();
+            });
+        }
+
+        function subscribeToRoomUpdates() {
+            if (!stompClient) return;
+
+            // Subscribe to room list updates
+            stompClient.subscribe('/topic/rooms', function(message) {
+
+                
+                // Only update if room management panel is visible
+                if (roomManagementDiv.classList.contains('show')) {
+                    // Reload rooms to get updated membership information
+                    loadRooms();
+                    addMessage('Room list updated automatically');
+                } else {
+                    // If panel is not visible, just log that an update is available
+
+                }
+            });
+        }
+
+        // Sign up function
+        async function handleSignup() {
+            if (!validateSignupForm()) {
+                return;
+            }
+
+            const signupData = {
+                username: normalizeUsername(document.getElementById('signupUsername').value),
+                email: normalizeEmail(document.getElementById('signupEmail').value),
+                password: document.getElementById('signupPassword').value
+            };
+
+            signupBtn.disabled = true;
+                            signupBtn.textContent = 'Creating Account...';
+            updateStatus('Creating account...', false);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(signupData)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || errorData.error || 'Registration failed');
+                }
+
+                const data = await response.json();
+                authToken = data.token;
+                username = data.username;
+                
+                showSuccessToast('Account Created', `Welcome to the chat, ${data.username}!`);
+                addMessage('Account created successfully! Connecting to WebSocket...');
+                
+                // Connect to WebSocket after successful registration
+                await connectToWebSocket();
+                
+            } catch (error) {
+
+                showErrorToast('Signup Failed', error.message, 7000);
+                updateStatus('Signup failed', false);
+            } finally {
+                signupBtn.disabled = false;
+                signupBtn.textContent = 'Create Account';
+            }
+        }
+
+        // Login function
+        async function handleLogin() {
+            const loginUsername = normalizeUsername(document.getElementById('loginUsername').value);
+            const loginPassword = document.getElementById('loginPassword').value;
+            
+            if (!loginUsername || !loginPassword) {
+                showErrorToast('Login Failed', 'Please enter both username and password');
+                return;
+            }
+
+            username = loginUsername;
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Signing In...';
+            updateStatus('Logging in...', false);
+                addMessage('Logging in as ' + username + '...');
+            
+            const loginData = {
+                username: loginUsername,
+                password: loginPassword
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(loginData)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || errorData.error || 'Login failed: Invalid username or password');
+                }
+
+                const data = await response.json();
+                authToken = data.token;
+                username = data.username;
+                
+                addMessage('Login successful! Connecting to WebSocket...');
+                showSuccessToast('Login Successful', `Welcome back, ${data.username}!`);
+                
+                // Connect to WebSocket after successful login
+                await connectToWebSocket();
+                
+            } catch (error) {
+                updateStatus('Login Failed', false);
+                addMessage('Error: ' + error.message);
+                showErrorToast('Login Failed', error.message, 7000);
+
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Sign In';
+            }
+        }
+
+        // WebSocket connection function
+        async function connectToWebSocket() {
+            try {
+                // Now connect to WebSocket with JWT token
+                const socket = new SockJS(`${API_BASE_URL}/ws-chat`);
+                stompClient = Stomp.over(socket);
+                stompClient.debug = null;
+
+                // Add JWT token to connection headers
+                const headers = {
+                    'Authorization': 'Bearer ' + authToken
+                };
+
+                stompClient.connect(headers, function(frame) {
+                    isConnected = true;
+                    setConnectedState(true);
+                    updateStatus('Connected - Select a room to chat', true);
+                    addMessage('Connected successfully! Use "Manage Rooms" to join a room.');
+                    showSuccessToast('Connected', 'WebSocket connection established successfully');
+                    
+                    loginBtn.disabled = true;
+                    disconnectBtn.disabled = false;
+                    toggleRoomsBtn.disabled = false;
+                    
+                    // Subscribe to room list updates
+                    subscribeToRoomUpdates();
+                    
+                    // Load available rooms
+                    loadRooms();
+                    
+                }, function(error) {
+                    updateStatus('WebSocket Connection Failed', false);
+                    addMessage('WebSocket error: ' + error);
+                    showErrorToast('Connection Failed', 'Unable to establish WebSocket connection. Please try again.', 7000);
+
+                });
+
+                // Add disconnect detection
+                stompClient.ws.addEventListener('close', function(event) {
+                    if (isConnected) {
+                        isConnected = false;
+                        setConnectedState(false);
+                        updateStatus('Connection Lost', false);
+                        addMessage('WebSocket connection lost. Please reconnect.');
+                        showWarningToast('Connection Lost', 'WebSocket connection was lost. Please log in again to reconnect.', 10000);
+                        
+                        // Reset UI state
+                        loginBtn.disabled = false;
+                        disconnectBtn.disabled = true;
+                        toggleRoomsBtn.disabled = true;
+                        sendBtn.disabled = true;
+                        messageInput.disabled = true;
+                    }
+                });
+            } catch (error) {
+
+                showErrorToast('Connection Error', 'Failed to establish WebSocket connection');
+            }
+        }
+
+        // Event handlers
+        loginBtn.onclick = handleLogin;
+        signupBtn.onclick = handleSignup;
+        showSignupBtn.onclick = showSignupForm;
+        showLoginBtn.onclick = showLoginForm;
+
+        // Real-time validation for signup form
+        document.getElementById('signupUsername').addEventListener('blur', function(e) {
+            const username = normalizeUsername(e.target.value);
+            const errors = validateUsername(username);
+            
+            const inputGroup = e.target.parentElement;
+            inputGroup.classList.remove('error');
+            const existingError = inputGroup.querySelector('.error-message');
+            if (existingError) existingError.remove();
+            
+            if (errors.length > 0) {
+                showFieldError('signupUsername', errors[0]);
+            } else {
+                e.target.value = username; // Update with normalized value
+            }
+        });
+
+        document.getElementById('signupEmail').addEventListener('blur', function(e) {
+            const email = normalizeEmail(e.target.value);
+            const errors = validateEmail(email);
+            
+            const inputGroup = e.target.parentElement;
+            inputGroup.classList.remove('error');
+            const existingError = inputGroup.querySelector('.error-message');
+            if (existingError) existingError.remove();
+            
+            if (errors.length > 0) {
+                showFieldError('signupEmail', errors[0]);
+            } else {
+                e.target.value = email; // Update with normalized value
+            }
+        });
+
+        document.getElementById('signupPassword').addEventListener('blur', function(e) {
+            const password = e.target.value;
+            const errors = validatePassword(password);
+            
+            const inputGroup = e.target.parentElement;
+            inputGroup.classList.remove('error');
+            const existingError = inputGroup.querySelector('.error-message');
+            if (existingError) existingError.remove();
+            
+            if (errors.length > 0) {
+                showFieldError('signupPassword', errors[0]);
+            }
+        });
+
+        document.getElementById('signupConfirmPassword').addEventListener('blur', function(e) {
+            const confirmPassword = e.target.value;
+            const password = document.getElementById('signupPassword').value;
+            
+            const inputGroup = e.target.parentElement;
+            inputGroup.classList.remove('error');
+            const existingError = inputGroup.querySelector('.error-message');
+            if (existingError) existingError.remove();
+            
+            if (!confirmPassword) {
+                showFieldError('signupConfirmPassword', 'Please confirm your password');
+            } else if (password !== confirmPassword) {
+                showFieldError('signupConfirmPassword', 'Passwords do not match');
+            }
+        });
+
+        // Enter key handling for forms
+        document.getElementById('loginUsername').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') handleLogin();
+        });
+        
+        document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') handleLogin();
+        });
+        
+        document.getElementById('signupConfirmPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') handleSignup();
+        });
+
+        disconnectBtn.onclick = function() {
+            if (stompClient && isConnected) {
+                stompClient.disconnect();
+            }
+            isConnected = false;
+            currentRoomId = '';
+            currentRoomName = '';
+            authToken = '';
+            username = '';
+            
+            setConnectedState(false);
+            updateStatus('Disconnected', false);
+            addMessage('Disconnected');
+            typers.clear();
+            updateTypingIndicator();
+            
+            // Clear typing state and timers
+            if (typingDebounceId) clearTimeout(typingDebounceId);
+            if (typingTimeoutId) clearTimeout(typingTimeoutId);
+            isCurrentlyTyping = false;
+            
+            // Reset form fields
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('signupUsername').value = '';
+            document.getElementById('signupEmail').value = '';
+            document.getElementById('signupPassword').value = '';
+            document.getElementById('signupConfirmPassword').value = '';
+            
+            loginBtn.disabled = false;
+            disconnectBtn.disabled = true;
+            toggleRoomsBtn.disabled = true;
+            sendBtn.disabled = true;
+            messageInput.disabled = true;
+            roomManagementDiv.classList.remove('show');
+            
+            showInfoToast('Disconnected', 'You have been logged out successfully');
+        };
+
+        toggleRoomsBtn.onclick = function() {
+            roomManagementDiv.classList.toggle('show');
+            if (roomManagementDiv.classList.contains('show')) {
+                // Always refresh rooms when panel is opened to get latest updates
+                loadRooms();
+            }
+        };
+
+        createRoomBtn.onclick = createRoom;
+        
+        newRoomNameInput.onkeypress = function(e) {
+            if (e.key === 'Enter') {
+                createRoom();
+            }
+        };
+
+        sendBtn.onclick = async function() {
+            if (!isConnected || !currentRoomId) {
+                if (!currentRoomId) {
+                    alert('Please select a room first!');
+                }
+                return;
+            }
+
+            const content = messageInput.value.trim();
+            
+            // Handle file upload if file is selected
+            if (selectedFile) {
+                try {
+                    sendBtn.disabled = true;
+                    sendBtn.textContent = '📤 Uploading...';
+                    
+                    const fileResponse = await uploadFile(selectedFile);
+                    
+                    const message = {
+                        roomId: currentRoomId,
+                        sender: username,
+                        recipient: null,
+                        content: content || '',
+                        fileName: fileResponse.fileName,
+                        originalFileName: fileResponse.originalFileName,
+                        fileUrl: fileResponse.fileUrl,
+                        fileType: fileResponse.contentType,
+                        fileSize: fileResponse.size,
+                        messageType: fileResponse.contentType.startsWith('image/') ? 'IMAGE' : 'FILE'
+                    };
+
+                    stompClient.send('/app/chat.sendMessage', {}, JSON.stringify(message));
+                    
+                    // Clear file selection
+                    clearFileSelection();
+                    messageInput.value = '';
+                    
+                } catch (error) {
+                    showErrorToast('Upload Failed', `Failed to upload file: ${error.message}`, 7000);
+                } finally {
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = '📤 Send';
+                }
+            } else if (content) {
+                // Regular text message
+                const message = {
+                    roomId: currentRoomId,
+                    sender: username,
+                    recipient: null,
+                    content: content,
+                    messageType: 'TEXT'
+                };
+
+                stompClient.send('/app/chat.sendMessage', {}, JSON.stringify(message));
+                messageInput.value = '';
+            } else {
+                return; // No content and no file
+            }
+            
+            messageInput.focus();
+            sendTyping(false);
+        };
+
+        messageInput.onkeypress = function(e) {
+            if (e.key === 'Enter' && !sendBtn.disabled) {
+                sendBtn.click();
+            }
+        };
+
+        function updateTypingIndicator() {
+            if (typers.size === 0) {
+                typingIndicatorDiv.textContent = '';
+                return;
+            }
+            const list = Array.from(typers);
+            if (list.length === 1) {
+                typingIndicatorDiv.textContent = list[0] + ' is typing...';
+            } else if (list.length === 2) {
+                typingIndicatorDiv.textContent = list[0] + ' and ' + list[1] + ' are typing...';
+            } else {
+                typingIndicatorDiv.textContent = list.slice(0, 2).join(', ') + ' and others are typing...';
+            }
+        }
+
+        function sendTyping(isTyping) {
+            if (!stompClient || !isConnected || !currentRoomId) return;
+            const evt = { roomId: currentRoomId, username: username, typing: isTyping };
+
+            stompClient.send('/app/chat.typing', {}, JSON.stringify(evt));
+        }
+
+        messageInput.addEventListener('input', function() {
+            if (!isConnected || !currentRoomId) return;
+            
+            // Clear any existing debounce timer
+            if (typingDebounceId) {
+                clearTimeout(typingDebounceId);
+            }
+            
+            // If not currently typing, send typing=true immediately
+            if (!isCurrentlyTyping) {
+                sendTyping(true);
+                isCurrentlyTyping = true;
+            }
+            
+            // Debounce the typing=false signal (300ms after last input)
+            typingDebounceId = setTimeout(function() {
+                sendTyping(false);
+                isCurrentlyTyping = false;
+            }, 300);
+            
+            // Also clear any existing stop-typing timeout and set a longer one as backup
+            if (typingTimeoutId) clearTimeout(typingTimeoutId);
+            typingTimeoutId = setTimeout(function() {
+                sendTyping(false);
+                isCurrentlyTyping = false;
+            }, 1200);
+        });
+
+        messageInput.addEventListener('blur', function() {
+            if (!isConnected || !currentRoomId) return;
+            
+            // Clear all timers and immediately stop typing when input loses focus
+            if (typingDebounceId) clearTimeout(typingDebounceId);
+            if (typingTimeoutId) clearTimeout(typingTimeoutId);
+            
+            if (isCurrentlyTyping) {
+                sendTyping(false);
+                isCurrentlyTyping = false;
+            }
+        });
+
+        async function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const response = await makeAuthenticatedRequest(`${API_BASE_URL}/api/files/upload`, {
+                method: 'POST',
+                body: formData
+                // Let makeAuthenticatedRequest handle headers automatically
+            });
+
+            if (!response.ok) {
+                let errorMessage = 'Upload failed';
+                try {
+                    const error = await response.json();
+                    errorMessage = error.error || errorMessage;
+                } catch (e) {
+                    // If response is not JSON, use status text
+                    errorMessage = response.statusText || errorMessage;
+                }
+                throw new Error(errorMessage);
+            }
+
+            return await response.json();
+        }
+
+        function clearFileSelection() {
+            selectedFile = null;
+            fileInput.value = '';
+            filePreview.classList.remove('show');
+            updateSendButtonState();
+        }
+
+        function updateSendButtonState() {
+            const hasContent = messageInput.value.trim() || selectedFile;
+            const canSend = isConnected && currentRoomId && hasContent;
+            sendBtn.disabled = !canSend;
+        }
+
+        // File handling event listeners
+        fileBtn.onclick = function() {
+            fileInput.click();
+        };
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Check file size (10MB limit)
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('File size exceeds 10MB limit');
+                    clearFileSelection();
+                    return;
+                }
+
+                selectedFile = file;
+                filePreviewName.textContent = file.name;
+                filePreviewSize.textContent = formatFileSize(file.size);
+                filePreview.classList.add('show');
+                updateSendButtonState();
+            }
+        });
+
+        filePreviewRemove.onclick = function() {
+            clearFileSelection();
+        };
+
+        // Enable message input only when a room is selected
+        function updateMessageInputState() {
+            const canConnect = isConnected && currentRoomId;
+            messageInput.disabled = !canConnect;
+            fileBtn.disabled = !canConnect;
+            fileInput.disabled = !canConnect;
+            
+            messageInput.placeholder = canConnect 
+                ? `Type your message to ${currentRoomName}...` 
+                : 'Select a room to start chatting...';
+                
+            updateSendButtonState();
+        }
+
+        // Update send button state on input
+        messageInput.addEventListener('input', updateSendButtonState);
+
+        // Call this whenever connection or room state changes
+        setInterval(updateMessageInputState, 100);
+
+        // Focus on the login username field when page loads
+        document.getElementById('loginUsername').focus();
+    </script>
+</body>
+</html>

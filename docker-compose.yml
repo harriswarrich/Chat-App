@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:6.0
+    container_name: chat-mongodb
+    restart: unless-stopped
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USERNAME:-root}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD:-example}
+      - MONGO_INITDB_DATABASE=${MONGO_DATABASE:-chatdb}
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  chat-app:
+    build: .
+    ports:
+      - "${SERVER_PORT:-8081}:${SERVER_PORT:-8081}"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-docker}
+      - SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI:-mongodb://root:example@mongodb:27017/chatdb?authSource=admin}
+      - JWT_SECRET=${JWT_SECRET:-mySecretKey123456789012345678901234}
+      - JWT_EXPIRATION=${JWT_EXPIRATION:-86400000}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - SECURITY_LOG_LEVEL=${SECURITY_LOG_LEVEL:-WARN}
+      - MAX_FILE_SIZE=${MAX_FILE_SIZE:-10MB}
+      - MAX_REQUEST_SIZE=${MAX_REQUEST_SIZE:-10MB}
+      - FILE_UPLOAD_DIR=${FILE_UPLOAD_DIR:-uploads}
+    depends_on:
+      - mongodb
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
